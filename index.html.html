@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>K86 Connect</title>
+<style>
+:root{
+  --pri:#0F6B63; --pri-d:#0A4F49; --pri-l:#E3F2F0;
+  --acc:#F2A81D; --acc-l:#FFF3D6;
+  --bg:#F5F7F6; --card:#fff; --ink:#1B2B29; --mut:#566866; --line:#D5DEDC;
+  --ok:#1F7A3D; --ok-l:#E2F4E7; --warn:#8A5A00; --warn-l:#FFF1CC; --info:#1D4E89; --info-l:#E1ECFA;
+  --err:#B3261E; --err-l:#FBE6E4;
+  --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Inter,"Segoe UI",Roboto,system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.45;color:var(--ink);background:#CBD5D3;display:flex;justify-content:center;align-items:center}
+#phone{width:390px;height:min(844px,100vh);background:var(--bg);position:relative;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.25);border-radius:28px}
+@media(max-width:430px){body{background:var(--bg);display:block}#phone{width:100%;height:100vh;border-radius:0;box-shadow:none}}
+header{background:var(--pri);color:#fff;display:flex;align-items:center;gap:8px;padding:10px 14px;min-height:60px;flex:none}
+header h1{font-size:18px;font-weight:700;flex:1}
+header .back{width:44px;height:44px;border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+header .logo{width:40px;height:40px;border-radius:11px;background:var(--acc);color:#3a2700;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px}
+header .sub{font-size:12px;opacity:.85;font-weight:500}
+#main{flex:1;overflow-y:auto;padding:16px 16px 24px}
+nav.bottom{flex:none;background:#fff;border-top:1px solid var(--line);display:flex}
+nav.bottom button{flex:1;border:0;background:none;padding:8px 2px 9px;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;color:var(--mut);cursor:pointer;font-family:inherit}
+nav.bottom button.on{color:var(--pri);box-shadow:inset 0 3px 0 var(--pri)}
+svg.i{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h2{font-size:20px;margin-bottom:4px}
+h3{font-size:16px;margin-bottom:6px}
+p.mut,.mut{color:var(--mut)}
+.small{font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.card.tap{cursor:pointer;display:flex;gap:12px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit}
+.row{display:flex;gap:10px;align-items:center}
+.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:12px;border:2px solid var(--pri);background:var(--pri);color:#fff;font:inherit;font-weight:700;font-size:16px;cursor:pointer;padding:0 16px;margin-top:10px}
+.btn.sec{background:#fff;color:var(--pri)}
+.btn.big{min-height:76px;font-size:19px;background:var(--acc);border-color:var(--acc);color:#2d1e00}
+.btn.sm{min-height:44px;width:auto;margin:0;font-size:15px}
+.btn:disabled{opacity:.5}
+.link{background:none;border:0;color:var(--info);text-decoration:underline;font:inherit;cursor:pointer;min-height:44px;padding:0 4px}
+label{display:block;font-weight:700;margin:14px 0 6px}
+label .req{color:var(--err)}
+.help{font-size:14px;color:var(--mut);margin-top:4px}
+input,select,textarea{width:100%;min-height:50px;border:2px solid #8FA3A0;border-radius:12px;padding:10px 12px;font:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--acc);border-color:var(--pri)}
+.field.bad input,.field.bad select,.field.bad textarea{border-color:var(--err);background:var(--err-l)}
+.errtxt{display:none;color:var(--err);font-weight:600;font-size:14px;margin-top:5px;gap:6px;align-items:flex-start}
+.field.bad .errtxt{display:flex}
+.alert{border-radius:12px;padding:12px;display:flex;gap:10px;margin-bottom:12px;font-size:15px}
+.alert.err{background:var(--err-l);color:#7a1812;border:1px solid #E3A9A5}
+.alert.info{background:var(--info-l);color:#173c6a;border:1px solid #B5CDEB}
+.alert.ok{background:var(--ok-l);color:#14532a;border:1px solid #A8D8B5}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px 3px 8px;white-space:nowrap}
+.badge svg.i{width:15px;height:15px;stroke-width:2.4}
+.b-ok{background:var(--ok-l);color:var(--ok)} .b-warn{background:var(--warn-l);color:var(--warn)} .b-info{background:var(--info-l);color:var(--info)} .b-mut{background:#E8ECEB;color:#44524F}
+.ph{background:linear-gradient(135deg,#CFE6E2,#E9F3F1);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#4E7A74;font-size:12px;text-align:center;padding:6px;position:relative;overflow:hidden}
+.thumb{width:84px;height:68px;flex:none}
+.hero{background:linear-gradient(160deg,var(--pri),var(--pri-d));color:#fff;border-radius:18px;padding:18px;margin-bottom:14px}
+.hero h2{font-size:22px}
+.hero p{opacity:.92;margin:6px 0 0}
+.hero .btn{background:var(--acc);border-color:var(--acc);color:#2d1e00}
+.hero .btn.sec{background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cat{border:2px solid var(--line);background:#fff;border-radius:12px;min-height:76px;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:inherit;font-weight:600;font-size:15px;cursor:pointer;color:var(--ink)}
+.cat.on{border-color:var(--pri);background:var(--pri-l);color:var(--pri-d);box-shadow:inset 0 0 0 1px var(--pri)}
+.cat.on::after{content:"Dipilih";font-size:12px;font-weight:700}
+.field.bad .cats{outline:2px solid var(--err);border-radius:14px;outline-offset:3px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:8px 10px;font-size:15px}
+.kv dt{color:var(--mut)} .kv dd{font-weight:600}
+.tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto}
+.tabs button{flex:1;min-height:44px;border-radius:10px;border:2px solid var(--line);background:#fff;font:inherit;font-weight:700;font-size:14px;color:var(--mut);cursor:pointer;padding:0 8px;white-space:nowrap}
+.tabs button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.receipt{background:#fff;border:2px dashed #9DB1AE;border-radius:12px;padding:16px}
+.receipt .no{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--mut)}
+.receipt .amt{font-size:28px;font-weight:800;color:var(--pri-d);margin:8px 0}
+.receipt hr{border:0;border-top:1px dashed #9DB1AE;margin:12px 0}
+.timeline{list-style:none;margin-top:6px}
+.timeline li{display:flex;gap:10px;padding:6px 0;font-size:15px}
+.timeline .dot{width:22px;height:22px;border-radius:50%;background:var(--ok);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.timeline .dot.off{background:#CBD5D3}
+.timeline .dot svg.i{width:13px;height:13px;stroke-width:3}
+.steps{display:flex;gap:6px;margin-bottom:12px}
+.steps span{flex:1;height:6px;border-radius:3px;background:var(--line)} .steps span.on{background:var(--pri)}
+#toast{position:absolute;left:14px;right:14px;bottom:78px;background:#1B2B29;color:#fff;border-radius:12px;padding:12px 14px;display:none;gap:8px;align-items:center;font-size:15px;z-index:9}
+.prog{height:8px;border-radius:4px;background:#DCE5E3;overflow:hidden;margin-top:6px}.prog>i{display:block;height:100%;width:0;background:var(--pri);transition:width .25s}
+.demo{background:var(--acc-l);border:1px dashed #D9A12A;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:14px}
+.center{text-align:center}
+.bigcheck{width:76px;height:76px;border-radius:50%;background:var(--ok);color:#fff;display:flex;align-items:center;justify-content:center;margin:8px auto 10px}
+.bigcheck svg.i{width:42px;height:42px;stroke-width:3}
+.num{font-family:ui-monospace,Menlo,monospace;font-weight:700;font-size:20px;background:var(--pri-l);color:var(--pri-d);display:inline-block;padding:4px 12px;border-radius:8px;margin:6px 0}
+
+/* ===== MODE WIREFRAME (low-fidelity) ===== */
+body.wire{background:#d9d9d9}
+body.wire #phone{--pri:#6b6b6b;--pri-d:#4a4a4a;--pri-l:#efefef;--acc:#bdbdbd;--acc-l:#f4f4f4;--bg:#fff;--card:#fff;--ink:#222;--mut:#666;--line:#8a8a8a;--ok:#444;--ok-l:#eee;--warn:#444;--warn-l:#eee;--info:#444;--info-l:#eee;--err:#444;--err-l:#eee;font-family:"Comic Sans MS","Segoe Print",Arial,sans-serif}
+body.wire #phone{border:3px solid #444}
+body.wire header{background:#e6e6e6;color:#222;border-bottom:2px solid #444}
+body.wire header .back{background:#fff;color:#222;border:2px solid #444}
+body.wire header .logo{background:#fff;border:2px solid #444;color:#222}
+body.wire .hero{background:#f0f0f0;color:#222;border:2px solid #444}
+body.wire .hero .btn,body.wire .hero .btn.sec{background:#fff;color:#222;border:2px solid #444}
+body.wire .btn,body.wire .btn.big{background:#cfcfcf;color:#222;border:2px solid #444}
+body.wire .btn.sec{background:#fff}
+body.wire .card,body.wire .receipt{border:2px solid #444;box-shadow:none}
+body.wire .ph{background:#fff;border:2px solid #444;color:#222;background-image:linear-gradient(to top right,transparent calc(50% - 1px),#444 50%,transparent calc(50% + 1px)),linear-gradient(to bottom right,transparent calc(50% - 1px),#444 50%,transparent calc(50% + 1px))}
+body.wire .ph span{background:#fff;padding:1px 4px;position:relative}
+body.wire .badge{background:#fff!important;color:#222!important;border:2px solid #444}
+body.wire input,body.wire select,body.wire textarea,body.wire .cat,body.wire .tabs button{border:2px solid #444;background:#fff}
+body.wire .cat.on,body.wire .tabs button.on{background:#cfcfcf;color:#222;box-shadow:none}
+body.wire .alert{background:#fff!important;color:#222!important;border:2px solid #444}
+body.wire nav.bottom{border-top:2px solid #444;background:#e6e6e6}
+body.wire nav.bottom button.on{color:#222;background:#cfcfcf;box-shadow:none}
+body.wire .num{background:#fff;border:2px solid #444;color:#222}
+body.wire .field.bad input,body.wire .field.bad textarea,body.wire .field.bad select{background:#fff;border-style:dashed}
+body.wire .timeline .dot{background:#555}
+body.wire #toast{background:#fff;color:#222;border:2px solid #444}
+body.wire .demo{display:none}
+/* ===== mode screenshot ===== */
+body.shot{display:block;background:#fff;align-items:flex-start}
+body.shot #phone{height:auto;min-height:780px;border-radius:0;box-shadow:none;overflow:visible}
+body.shot #main{overflow:visible}
+</style>
+</head>
+<body>
+<div id="phone">
+  <header id="hdr"></header>
+  <div id="main"></div>
+  <div id="toast"></div>
+  <nav class="bottom" id="nav"></nav>
+</div>
+
+<script>
+/* ---------- util ---------- */
+var P={
+ back:'<path d="M15 18l-6-6 6-6"/>',home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+ bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+ fan:'<circle cx="12" cy="12" r="2"/><path d="M12 10c0-4 1-7 4-7 2 0 2 3-1 5M14 12c4 0 7 1 7 4 0 2-3 2-5-1M12 14c0 4-1 7-4 7-2 0-2-3 1-5M10 12c-4 0-7-1-7-4 0-2 3-2 5 1"/>',
+ key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',wifi:'<path d="M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0"/><circle cx="12" cy="20" r="1"/>',
+ dots:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',
+ file:'<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+ receipt:'<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',plus:'<path d="M12 5v14M5 12h14"/>',
+ check:'<path d="M5 12l5 5 9-10"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ alert:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="14" r="3.5"/>',
+ tool:'<path d="M14 6a4 4 0 0 0 5 5l-9 9a2.5 2.5 0 0 1-4-4z"/><path d="M14 6l3-3 3 3-3 3"/>',inbox:'<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 2h6l1-2h5"/>',
+ bed:'<path d="M3 18v-8M3 14h18v4M21 14v-3a3 3 0 0 0-3-3h-7v6"/>',cal:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+ login:'<path d="M10 17l5-5-5-5M15 12H3"/><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4"/>',out:'<path d="M14 7l-5 5 5 5"/><path d="M9 12h12"/><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4"/>',
+ chat:'<path d="M4 5h16v11H9l-5 4z"/>',chev:'<path d="M9 6l6 6-6 6"/>',share:'<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 11l7.6-4M8.2 13l7.6 4"/>',
+ dl:'<path d="M12 3v12M7 11l5 5 5-5M4 20h16"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>'
+};
+function ic(n){return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+(P[n]||'')+'</svg>'}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function rp(n){return 'Rp '+n.toLocaleString('id-ID')}
+function $(s){return document.querySelector(s)}
+
+/* ---------- data contoh (ilustrasi, bukan data resmi kost) ---------- */
+var ROOMS=[
+ {n:1,st:'Tersedia',price:900000,fas:['Kasur','Lemari','Kamar mandi dalam','Kipas angin'],cap:'Kamar mandi dalam'},
+ {n:2,st:'Terisi',price:900000,fas:['Kasur','Lemari','Kamar mandi dalam','Kipas angin']},
+ {n:3,st:'Terisi',price:900000,fas:['Kasur','Lemari','Kamar mandi dalam','Kipas angin']},
+ {n:4,st:'Terisi',price:850000,fas:['Kasur','Lemari','Kamar mandi luar']},
+ {n:5,st:'Tersedia',price:850000,fas:['Kasur','Lemari','Kamar mandi luar','Kipas angin']},
+ {n:6,st:'Terisi',price:850000,fas:['Kasur','Lemari','Kamar mandi luar']},
+ {n:7,st:'Terisi',price:900000,fas:['Kasur','Lemari','Kamar mandi dalam','Kipas angin']},
+ {n:8,st:'Terisi',price:900000,fas:['Kasur','Lemari','Kamar mandi dalam','AC']}
+];
+var CATS=[['Listrik','bolt'],['Air / kamar mandi','drop'],['AC / kipas','fan'],['Pintu / kunci','key'],['Internet / Wi-Fi','wifi'],['Lainnya','dots']];
+var S={role:null,room:null,screen:'home',stack:[],tab:'masuk',
+ draft:{cat:'',desc:'',photo:false,err:{}},
+ reports:[
+  {id:'LP-0007',room:3,cat:'Air / kamar mandi',desc:'Keran wastafel bocor, air menetes terus.',st:'Selesai',tgl:'28 Nov 2026',note:'Sudah diganti karet keran.',foto:false,log:[['Diterima','28 Nov 2026'],['Diproses','29 Nov 2026'],['Selesai','30 Nov 2026']]},
+  {id:'LP-0009',room:7,cat:'Listrik',desc:'Stop kontak dekat meja sering mati.',st:'Diproses',tgl:'12 Des 2026',note:'Teknisi dijadwalkan hari Senin.',foto:false,log:[['Diterima','12 Des 2026'],['Diproses','13 Des 2026']]},
+  {id:'LP-0010',room:5,cat:'Pintu / kunci',desc:'Kunci kamar agak macet saat diputar.',st:'Diterima',tgl:'17 Des 2026',note:'',foto:true,log:[['Diterima','17 Des 2026']]}
+ ],
+ nextRep:11,
+ receipts:[
+  {id:'KW-2611-003',room:3,bulan:'November 2026',amt:900000,tgl:'2 Nov 2026'},
+  {id:'KW-2612-003',room:3,bulan:'Desember 2026',amt:900000,tgl:'3 Des 2026'}
+ ],
+ nextRec:1,
+ jadwal:[{nama:'Dewi A.',wa:'0812-xxxx-1122',room:1,waktu:'Sab, 20 Des 2026, 10.00'}],
+ selRep:null,selRec:null,selRoom:null,ownTab:'laporan',ownRep:null,terbit:{room:'',bulan:'',amt:'',step:0,err:{}}
+};
+var TODAY='19 Des 2026';
+var ST={Diterima:['b-info','inbox'],Diproses:['b-warn','clock'],Selesai:['b-ok','check']};
+function badge(s){var x=ST[s]||['b-mut','dots'];return '<span class="badge '+x[0]+'">'+ic(x[1])+s+'</span>'}
+function roomBadge(s){return '<span class="badge '+(s==='Tersedia'?'b-ok':'b-mut')+'">'+ic(s==='Tersedia'?'check':'bed')+s+'</span>'}
+
+/* ---------- navigasi ---------- */
+function go(sc,push){if(push!==false)S.stack.push(S.screen);S.screen=sc;render();var m=$('#main');if(m)m.scrollTop=0}
+function back(){var p=S.stack.pop();S.screen=p||(S.role?(S.role==='pemilik'?'owner':'dash'):'home');render()}
+function root(sc){S.stack=[];S.screen=sc;render();$('#main').scrollTop=0}
+function toast(msg){var t=$('#toast');t.innerHTML=ic('check')+'<span>'+esc(msg)+'</span>';t.style.display='flex';clearTimeout(toast.t);toast.t=setTimeout(function(){t.style.display='none'},2600)}
+
+var TITLES={home:'K86 Connect',rooms:'Info Kamar',room:'Detail Kamar',login:'Masuk',dash:'Beranda',lapor:'Lapor Kendala',preview:'Periksa Laporan',done:'Laporan Terkirim',reports:'Laporan Saya',report:'Detail Laporan',receipts:'Kuitansi Saya',receipt:'Kuitansi',profile:'Profil & Bantuan',owner:'Panel Pemilik',ownrep:'Kelola Laporan'};
+function render(){
+  var sc=S.screen,h='';var tt=$('#toast');if(tt)tt.style.display='none';
+  var root_=['home','dash','owner'].indexOf(sc)>=0 || (['rooms','reports','receipts','profile','lapor'].indexOf(sc)>=0);
+  if(sc==='home'){h='<div class="logo">K86</div><div><h1 style="line-height:1.1">K86 Connect</h1><div class="sub">Krisna Kost 86</div></div>'}
+  else if(sc==='dash'){h='<div class="logo">K86</div><div class="grow"><h1 style="line-height:1.1">Halo, Kamar '+S.room+'</h1><div class="sub">Penghuni Krisna Kost 86</div></div>'}
+  else if(sc==='owner'){h='<div class="logo">K86</div><div class="grow"><h1 style="line-height:1.1">Panel Pemilik</h1><div class="sub">Krisna Kost 86</div></div>'}
+  else{h='<button class="back" onclick="back()" aria-label="Kembali">'+ic('back')+'</button><h1>'+(TITLES[sc]||'')+'</h1>'}
+  $('#hdr').innerHTML=h;
+  $('#main').innerHTML=V[sc]?V[sc]():'';
+  renderNav();
+  if(window.after)window.after();
+}
+function renderNav(){
+  var items,on;
+  if(S.role==='pemilik'){items=[['owner','Laporan','inbox','laporan'],['owner','Kuitansi','receipt','kuitansi'],['owner','Kamar','bed','kamar'],['owner','Jadwal','cal','jadwal']];}
+  else if(S.role==='penghuni'){items=[['dash','Beranda','home'],['lapor','Lapor','tool'],['reports','Laporan','file'],['receipts','Kuitansi','receipt'],['profile','Profil','user']];}
+  else{items=[['home','Beranda','home'],['rooms','Info Kamar','bed'],['login','Masuk','login']];}
+  $('#nav').innerHTML=items.map(function(it){
+    var act=S.role==='pemilik'?(S.screen==='owner'||S.screen==='ownrep')&&S.ownTab===it[3]:
+      (it[0]===S.screen)||(it[0]==='reports'&&S.screen==='report')||(it[0]==='receipts'&&S.screen==='receipt')||(it[0]==='lapor'&&(S.screen==='preview'||S.screen==='done'))||(it[0]==='rooms'&&S.screen==='room');
+    var click=S.role==='pemilik'?"S.ownTab='"+it[3]+"';root('owner')":"root('"+it[0]+"')";
+    return '<button class="'+(act?'on':'')+'" onclick="'+click+'"'+(act?' aria-current="page"':'')+'>'+ic(it[2])+it[1]+'</button>';
+  }).join('');
+}
+
+/* ---------- view ---------- */
+var V={};
+function myReports(){return S.reports.filter(function(r){return r.room===S.room})}
+function myReceipts(){return S.receipts.filter(function(r){return r.room===S.room})}
+function roomPh(w,h,t){return '<div class="ph" style="width:'+w+'px;height:'+h+'px"><span>'+t+'</span></div>'}
+
+V.home=function(){
+  var av=ROOMS.filter(function(r){return r.st==='Tersedia'}).length;
+  return '<div class="hero"><h2>Lihat kamar kost dari ponsel Anda</h2><p>Cek foto, fasilitas, harga, dan status kamar sebelum datang survei.</p>'+
+  '<button class="btn" onclick="go(\'rooms\')">'+ic('bed')+'Lihat Info Kamar</button>'+
+  '<button class="btn sec" onclick="go(\'login\')">'+ic('login')+'Masuk sebagai penghuni / pemilik</button></div>'+
+  '<h3>Kamar tersedia saat ini</h3><p class="mut small" style="margin-bottom:10px">'+av+' dari 8 kamar masih tersedia.</p>'+
+  ROOMS.filter(function(r){return r.st==='Tersedia'}).map(roomCard).join('')+
+  '<div class="card"><h3>Lokasi</h3><p class="small mut">Jl. Monjali No. 23 A, Karangjati, Blunyah Gede, Mlati, Sleman</p></div>';
+};
+function roomCard(r){
+  return '<button class="card tap" onclick="S.selRoom='+r.n+';go(\'room\')" aria-label="Kamar '+r.n+', '+r.st+'">'+roomPh(84,68,'Foto kamar '+r.n)+
+  '<div class="grow"><div class="row between"><strong>Kamar '+r.n+'</strong>'+roomBadge(r.st)+'</div><div style="font-weight:700;color:var(--pri-d)">'+rp(r.price)+' <span class="mut small" style="font-weight:500">/ bulan</span></div><div class="small mut">'+r.fas.slice(0,2).join(' · ')+'</div></div>'+ic('chev')+'</button>';
+}
+V.rooms=function(){
+  return '<h2>Daftar Kamar</h2><p class="mut small" style="margin-bottom:12px">Pilih kamar untuk melihat detail. Harga dan fasilitas pada prototipe ini adalah data contoh.</p>'+ROOMS.map(roomCard).join('');
+};
+V.room=function(){
+  var r=ROOMS[S.selRoom-1];
+  var form=r.st==='Tersedia'?(
+   '<div class="card" id="jform"><h3>Ajukan jadwal lihat kamar</h3><p class="small mut">Permintaan diteruskan ke pemilik kost.</p>'+
+   '<div class="field" id="f-nama"><label for="jn">Nama <span class="req">*</span></label><input id="jn" autocomplete="name" placeholder="Contoh: Budi Santoso"><div class="errtxt">'+ic('alert')+'<span>Nama belum diisi.</span></div></div>'+
+   '<div class="field" id="f-wa"><label for="jw">Nomor WhatsApp <span class="req">*</span></label><input id="jw" inputmode="tel" placeholder="Contoh: 0812xxxxxxxx"><div class="errtxt">'+ic('alert')+'<span>Nomor WhatsApp belum diisi atau tidak valid.</span></div></div>'+
+   '<div class="field"><label for="jk">Kamar</label><select id="jk">'+ROOMS.filter(function(x){return x.st==='Tersedia'}).map(function(x){return '<option value="'+x.n+'"'+(x.n===r.n?' selected':'')+'>Kamar '+x.n+'</option>'}).join('')+'</select></div>'+
+   '<div class="field" id="f-wkt"><label for="jt">Waktu kunjungan <span class="req">*</span></label><select id="jt"><option value="">Pilih waktu</option><option>Sab, 20 Des 2026, 10.00</option><option>Sab, 20 Des 2026, 15.00</option><option>Min, 21 Des 2026, 10.00</option><option>Min, 21 Des 2026, 16.00</option></select><div class="errtxt">'+ic('alert')+'<span>Pilih waktu kunjungan.</span></div></div>'+
+   '<button class="btn" onclick="kirimJadwal()">'+ic('cal')+'Kirim</button></div>'
+  ):'<div class="alert info">'+ic('bed')+'<span>Kamar ini sedang terisi. Lihat kamar lain yang tersedia di daftar kamar.</span></div>';
+  return '<div class="ph" style="width:100%;height:190px;margin-bottom:6px"><span>Foto kamar '+r.n+' (data contoh)</span></div>'+
+  '<p class="small mut" style="margin-bottom:12px">Keterangan foto: tampak dalam kamar '+r.n+', kasur dan lemari.</p>'+
+  '<div class="card"><div class="row between"><h2 style="margin:0">Kamar '+r.n+'</h2>'+roomBadge(r.st)+'</div>'+
+  '<div style="font-size:22px;font-weight:800;color:var(--pri-d);margin:6px 0">'+rp(r.price)+' <span class="mut small" style="font-weight:500">/ bulan</span></div>'+
+  '<h3 style="margin-top:10px">Fasilitas</h3><ul style="padding-left:20px">'+r.fas.map(function(f){return '<li>'+f+'</li>'}).join('')+'</ul></div>'+form;
+};
+function kirimJadwal(){
+  var n=$('#jn').value.trim(),w=$('#jw').value.trim(),t=$('#jt').value,ok=true;
+  function mark(id,bad){$(id).classList.toggle('bad',bad);if(bad)ok=false}
+  mark('#f-nama',!n);mark('#f-wa',!/^[0-9+\-\s]{9,}$/.test(w));mark('#f-wkt',!t);
+  if(!ok){var f=document.querySelector('.field.bad');if(f)f.scrollIntoView({block:'center'});return}
+  S.jadwal.push({nama:n,wa:w,room:+$('#jk').value,waktu:t});
+  $('#jform').innerHTML='<div class="center"><div class="bigcheck">'+ic('check')+'</div><h2>Permintaan terkirim</h2><p class="mut">Terima kasih, '+esc(n)+'. Pemilik akan menghubungi '+esc(w)+' untuk konfirmasi kunjungan ke Kamar '+$('#jk').value+' pada <strong>'+esc(t)+'</strong>.</p><button class="btn sec" onclick="root(\'rooms\')">Kembali ke daftar kamar</button></div>';
+}
+
+V.login=function(){
+  var e=S.loginErr;
+  return '<h2>Masuk</h2><p class="mut small">Untuk penghuni dan pemilik Krisna Kost 86.</p>'+
+  (e?'<div class="alert err" role="alert" style="margin-top:12px">'+ic('alert')+'<div><strong>Nomor kamar atau PIN belum sesuai.</strong><div class="small">Periksa kembali, lalu coba lagi. Jika lupa PIN, hubungi pemilik.</div></div></div>':'')+
+  '<div class="field'+(e?' bad':'')+'"><label for="lu">Masuk sebagai</label><select id="lu">'+[1,2,3,4,5,6,7,8].map(function(n){return '<option value="'+n+'"'+(String(n)===String(S.loginU||3)?' selected':'')+'>Penghuni, Kamar '+n+'</option>'}).join('')+'<option value="pemilik"'+(S.loginU==='pemilik'?' selected':'')+'>Pemilik kost</option></select></div>'+
+  '<div class="field'+(e?' bad':'')+'"><label for="lp">PIN</label><input id="lp" type="password" inputmode="numeric" maxlength="4" placeholder="4 angka" autocomplete="off"></div>'+
+  '<button class="btn" onclick="doLogin()">'+ic('login')+(e?'Coba lagi':'Masuk')+'</button>'+
+  '<div class="center" style="margin-top:6px"><button class="link" onclick="toast(\'Pemilik dihubungi lewat WhatsApp (simulasi)\')">Lupa PIN? Hubungi pemilik</button></div>'+
+  '<div class="demo"><strong>Mode demo prototipe.</strong> Gunakan PIN <b>1234</b>. Pilih "Kamar 3" untuk sisi penghuni atau "Pemilik kost" untuk sisi pemilik.</div>';
+};
+function doLogin(){
+  var u=$('#lu').value,p=$('#lp').value;S.loginU=u;
+  if(p!=='1234'){S.loginErr=true;render();return}
+  S.loginErr=false;S.stack=[];
+  if(u==='pemilik'){S.role='pemilik';S.ownTab='laporan';S.screen='owner'}else{S.role='penghuni';S.room=+u;S.screen='dash'}
+  render();
+}
+function logout(){S.role=null;S.room=null;S.stack=[];S.screen='home';S.draft={cat:'',desc:'',photo:false,err:{}};render()}
+
+V.dash=function(){
+  var rs=myReports(),last=rs[rs.length-1],rc=myReceipts(),lr=rc[rc.length-1];
+  return '<button class="btn big" onclick="startLapor()">'+ic('tool')+'Lapor Kendala</button>'+
+  '<h3 style="margin-top:18px">Laporan terakhir</h3>'+
+  (last?'<button class="card tap" onclick="S.selRep=\''+last.id+'\';go(\'report\')"><div class="grow"><div class="row between"><strong>'+last.id+'</strong>'+badge(last.st)+'</div><div class="small">'+esc(last.cat)+'</div><div class="small mut">'+last.tgl+'</div></div>'+ic('chev')+'</button>':'<div class="card mut">Belum ada laporan. Tekan "Lapor Kendala" jika ada masalah di kamar.</div>')+
+  '<h3>Kuitansi terbaru</h3>'+
+  (lr?'<button class="card tap" onclick="S.selRec=\''+lr.id+'\';go(\'receipt\')"><div class="grow"><strong>'+lr.bulan+'</strong><div class="small mut">'+rp(lr.amt)+' · '+lr.tgl+'</div></div>'+ic('chev')+'</button>':'<div class="card mut">Belum ada kuitansi.</div>')+
+  '<div class="row" style="gap:10px"><button class="btn sec" style="margin-top:6px" onclick="root(\'reports\')">Semua laporan</button><button class="btn sec" style="margin-top:6px" onclick="root(\'receipts\')">Semua kuitansi</button></div>';
+};
+
+/* --- lapor kendala --- */
+function startLapor(){S.draft={cat:'',desc:'',photo:false,err:{}};S.stack=[];S.screen='lapor';render()}
+V.lapor=function(){
+  var d=S.draft;
+  return '<div class="steps"><span class="on"></span><span></span><span></span></div><p class="small mut">Langkah 1 dari 3: isi laporan. Kolom bertanda <span style="color:var(--err)">*</span> wajib diisi.</p>'+
+  '<div class="field'+(d.err.cat?' bad':'')+'" id="f-cat"><label id="lbl-cat">Kategori kendala <span class="req">*</span></label><div class="cats" role="radiogroup" aria-labelledby="lbl-cat">'+
+   CATS.map(function(c,i){return '<button type="button" class="cat'+(d.cat===c[0]?' on':'')+'" role="radio" aria-checked="'+(d.cat===c[0])+'" onclick="pickCat('+i+')">'+ic(c[1])+c[0]+'</button>'}).join('')+'</div>'+
+   '<div class="errtxt">'+ic('alert')+'<span>Pilih salah satu kategori kendala.</span></div></div>'+
+  '<div class="field'+(d.err.desc?' bad':'')+'" id="f-desc"><label for="desc">Deskripsi kendala <span class="req">*</span></label><textarea id="desc" placeholder="Ceritakan apa yang rusak dan sejak kapan" oninput="descInput(this)">'+esc(d.desc)+'</textarea><div class="help">Contoh: Lampu kamar mati sejak kemarin malam.</div><div class="errtxt">'+ic('alert')+'<span>Tulis deskripsi singkat kendala (minimal 10 huruf).</span></div></div>'+
+  '<div class="field"><label>Foto <span class="mut" style="font-weight:500">(opsional)</span></label><div id="fotoBox">'+fotoHtml()+'</div></div>'+
+  '<div class="card" style="margin-top:14px;margin-bottom:0"><div class="small mut">Kamar</div><strong>Kamar '+S.room+'</strong> (terisi otomatis dari akun Anda)</div>'+
+  '<button class="btn" onclick="toPreview()">Lanjut: Periksa Laporan</button>';
+};
+function fotoHtml(){
+  var d=S.draft;
+  if(d.photo==='loading')return '<div class="card" style="margin:0"><div class="small">Mengunggah foto…</div><div class="prog"><i id="pbar"></i></div></div>';
+  if(d.photo)return '<div class="card row" style="margin:0">'+roomPh(84,68,'Foto kendala')+'<div class="grow"><div style="font-weight:700">'+ic('check').replace('class="i"','class="i" style="width:16px;height:16px;vertical-align:-3px;color:var(--ok)"')+' Foto terpasang</div><button class="link" onclick="S.draft.photo=false;$(\'#fotoBox\').innerHTML=fotoHtml()">Hapus foto</button></div></div>';
+  return '<button type="button" class="btn sec" style="margin-top:0" onclick="addFoto()">'+ic('cam')+'Tambah foto</button>';
+}
+function addFoto(){
+  S.draft.photo='loading';$('#fotoBox').innerHTML=fotoHtml();
+  var w=0,iv=setInterval(function(){w+=25;var b=$('#pbar');if(b)b.style.width=w+'%';if(w>=100){clearInterval(iv);S.draft.photo=true;var fb=$('#fotoBox');if(fb)fb.innerHTML=fotoHtml()}},220);
+}
+function descInput(el){
+  S.draft.desc=el.value;
+  if(el.value.trim().length>=10){S.draft.err.desc=false;var f=$('#f-desc');if(f)f.classList.remove('bad')}
+}
+function pickCat(i){S.draft.cat=CATS[i][0];S.draft.err.cat=false;var sc=$('#main').scrollTop;var t=$('#desc');if(t)S.draft.desc=t.value;render();$('#main').scrollTop=sc}
+function toPreview(){
+  var d=S.draft,t=$('#desc');if(t)d.desc=t.value;
+  d.err={cat:!d.cat,desc:d.desc.trim().length<10};
+  if(d.photo==='loading'){toast('Tunggu foto selesai diunggah');return}
+  if(d.err.cat||d.err.desc){var sc=$('#main').scrollTop;render();$('#main').scrollTop=sc;var f=document.querySelector('.field.bad');if(f)f.scrollIntoView({block:'center'});return}
+  go('preview');
+}
+V.preview=function(){
+  var d=S.draft;
+  return '<div class="steps"><span class="on"></span><span class="on"></span><span></span></div><p class="small mut">Langkah 2 dari 3: periksa kembali sebelum dikirim.</p>'+
+  '<div class="card" style="margin-top:10px"><dl class="kv"><dt>Kamar</dt><dd>Kamar '+S.room+'</dd><dt>Kategori</dt><dd>'+esc(d.cat)+'</dd><dt>Deskripsi</dt><dd style="font-weight:500">'+esc(d.desc)+'</dd><dt>Foto</dt><dd>'+(d.photo===true?'1 foto terlampir':'Tidak ada foto')+'</dd></dl></div>'+
+  '<button class="btn" onclick="kirimLapor()">'+ic('check')+'Kirim Laporan</button>'+
+  '<button class="btn sec" onclick="back()">'+ic('edit')+'Ubah</button>';
+};
+function kirimLapor(){
+  var d=S.draft,id='LP-'+('000'+S.nextRep++).slice(-4);
+  S.reports.push({id:id,room:S.room,cat:d.cat,desc:d.desc,st:'Diterima',tgl:TODAY,note:'',foto:d.photo===true,log:[['Diterima',TODAY]]});
+  S.lastId=id;S.stack=[];S.screen='done';render();
+}
+V.done=function(){
+  return '<div class="steps"><span class="on"></span><span class="on"></span><span class="on"></span></div>'+
+  '<div class="center" style="margin-top:8px"><div class="bigcheck">'+ic('check')+'</div><h2>Laporan terkirim</h2><p class="mut">Pemilik kost sudah menerima laporan Anda.</p>'+
+  '<div class="small mut" style="margin-top:12px">Nomor laporan</div><div class="num">'+S.lastId+'</div><div>'+badge('Diterima')+'</div>'+
+  '<p class="small mut" style="margin-top:12px">Anda tidak perlu mengingat nomor ini. Pantau perkembangan di menu Laporan Saya.</p></div>'+
+  '<button class="btn" onclick="S.selRep=S.lastId;S.stack=[\'reports\'];S.screen=\'report\';render()">Lihat status di Laporan Saya</button>'+
+  '<button class="btn sec" onclick="root(\'dash\')">Kembali ke Beranda</button>';
+};
+
+V.reports=function(){
+  var rs=myReports().slice().reverse();
+  return '<h2>Laporan Saya</h2><p class="small mut" style="margin-bottom:12px">Semua laporan Kamar '+S.room+', terbaru di atas.</p>'+
+  (rs.length?rs.map(function(r){return '<button class="card tap" onclick="S.selRep=\''+r.id+'\';go(\'report\')"><div class="grow"><div class="row between"><strong>'+r.id+'</strong>'+badge(r.st)+'</div><div>'+esc(r.cat)+'</div><div class="small mut">'+r.tgl+'</div></div>'+ic('chev')+'</button>'}).join(''):'<div class="card mut">Belum ada laporan.</div>')+
+  '<button class="btn" onclick="startLapor()">'+ic('plus')+'Buat Laporan Baru</button>';
+};
+V.report=function(){
+  var r=S.reports.filter(function(x){return x.id===S.selRep})[0];if(!r)return '';
+  var all=['Diterima','Diproses','Selesai'];
+  return '<div class="card"><div class="row between"><h2 style="margin:0">'+r.id+'</h2>'+badge(r.st)+'</div>'+
+  '<dl class="kv" style="margin-top:10px"><dt>Kamar</dt><dd>Kamar '+r.room+'</dd><dt>Kategori</dt><dd>'+esc(r.cat)+'</dd><dt>Deskripsi</dt><dd style="font-weight:500">'+esc(r.desc)+'</dd><dt>Foto</dt><dd>'+(r.foto?'1 foto terlampir':'Tidak ada')+'</dd><dt>Tanggal</dt><dd>'+r.tgl+'</dd></dl></div>'+
+  '<div class="card"><h3>Perkembangan</h3><ul class="timeline">'+all.map(function(s){var l=r.log.filter(function(x){return x[0]===s})[0];return '<li><span class="dot'+(l?'':' off')+'">'+(l?ic('check'):'')+'</span><div><strong>'+s+'</strong><div class="small mut">'+(l?l[1]:'Belum')+'</div></div></li>'}).join('')+'</ul></div>'+
+  (r.note?'<div class="alert info">'+ic('chat')+'<div><strong>Catatan pemilik</strong><div class="small">'+esc(r.note)+'</div></div></div>':'');
+};
+
+V.receipts=function(){
+  var rc=myReceipts().slice().reverse();
+  return '<h2>Kuitansi Saya</h2><p class="small mut" style="margin-bottom:12px">Bukti pembayaran digital Kamar '+S.room+'. Tidak perlu menyimpan kertas.</p>'+
+  (rc.length?rc.map(function(r){return '<button class="card tap" onclick="S.selRec=\''+r.id+'\';go(\'receipt\')"><div class="grow"><strong>'+r.bulan+'</strong><div class="small mut">'+rp(r.amt)+' · '+r.tgl+'</div></div>'+ic('chev')+'</button>'}).join(''):'<div class="card mut">Belum ada kuitansi.</div>');
+};
+function recHtml(r){
+  return '<div class="receipt"><div class="row between"><strong>Krisna Kost 86</strong><span class="badge b-ok">'+ic('check')+'Lunas</span></div><div class="small mut">Jl. Monjali No. 23 A, Mlati, Sleman</div><hr>'+
+  '<div class="no">No. '+r.id+'</div><div class="small mut" style="margin-top:6px">Pembayaran sewa</div><div class="amt">'+rp(r.amt)+'</div>'+
+  '<dl class="kv"><dt>Kamar</dt><dd>Kamar '+r.room+'</dd><dt>Periode</dt><dd>'+r.bulan+'</dd><dt>Tanggal</dt><dd>'+r.tgl+'</dd></dl></div>';
+}
+V.receipt=function(){
+  var r=S.receipts.filter(function(x){return x.id===S.selRec})[0];if(!r)return '';
+  return recHtml(r)+'<div class="row" style="gap:10px"><button class="btn" onclick="toast(\'Kuitansi disimpan (simulasi)\')">'+ic('dl')+'Simpan</button><button class="btn sec" onclick="toast(\'Kuitansi dibagikan (simulasi)\')">'+ic('share')+'Bagikan</button></div>';
+};
+
+V.profile=function(){
+  return '<div class="card"><h3>Data kamar saya</h3><dl class="kv"><dt>Kamar</dt><dd>Kamar '+S.room+'</dd><dt>Harga</dt><dd>'+rp(ROOMS[S.room-1].price)+' / bulan</dd><dt>Fasilitas</dt><dd style="font-weight:500">'+ROOMS[S.room-1].fas.join(', ')+'</dd></dl></div>'+
+  '<div class="card"><h3>Kontak pemilik</h3><p class="small mut">Krisnanto Adhi Yuwono, pengelola Krisna Kost 86</p><button class="btn sec" onclick="toast(\'Membuka WhatsApp pemilik (simulasi)\')">'+ic('chat')+'Hubungi lewat WhatsApp</button></div>'+
+  '<div class="card"><h3>Ganti PIN</h3><div class="field" id="f-pin"><label for="pn">PIN baru</label><input id="pn" type="password" inputmode="numeric" maxlength="4" placeholder="4 angka"><div class="errtxt">'+ic('alert')+'<span>PIN harus 4 angka.</span></div></div><button class="btn" onclick="var v=$(\'#pn\').value;var b=!/^[0-9]{4}$/.test(v);$(\'#f-pin\').classList.toggle(\'bad\',b);if(!b){$(\'#pn\').value=\'\';toast(\'PIN berhasil diganti (simulasi)\')}">Simpan PIN</button></div>'+
+  '<button class="btn sec" onclick="logout()">'+ic('out')+'Keluar</button>';
+};
+
+/* --- panel pemilik --- */
+V.owner=function(){
+  var t=S.ownTab,tabs='';
+  var body='';
+  if(t==='laporan'){
+    var rs=S.reports.slice().reverse(),n=S.reports.filter(function(r){return r.st!=='Selesai'}).length;
+    body='<h2>Laporan Masuk</h2><p class="small mut" style="margin-bottom:12px">'+n+' laporan belum selesai.</p>'+
+     rs.map(function(r){return '<button class="card tap" onclick="S.ownRep=\''+r.id+'\';go(\'ownrep\')"><div class="grow"><div class="row between"><strong>Kamar '+r.room+' · '+r.id+'</strong>'+badge(r.st)+'</div><div class="small">'+esc(r.cat)+'</div><div class="small mut">'+r.tgl+'</div></div>'+ic('chev')+'</button>'}).join('');
+  }else if(t==='kuitansi'){
+    body=ownKuitansi();
+  }else if(t==='kamar'){
+    body='<h2>Kelola Info Kamar</h2><p class="small mut" style="margin-bottom:12px">Ubah status agar calon penghuni melihat info yang benar.</p>'+
+     ROOMS.map(function(r){return '<div class="card row between"><div><strong>Kamar '+r.n+'</strong><div class="small mut">'+rp(r.price)+'</div></div><div>'+roomBadge(r.st)+'<div><button class="link" onclick="toggleRoom('+r.n+')">Ubah status</button></div></div></div>'}).join('');
+  }else{
+    body='<h2>Jadwal Lihat Kamar</h2><p class="small mut" style="margin-bottom:12px">Permintaan dari calon penghuni.</p>'+
+     (S.jadwal.map(function(j){return '<div class="card"><div class="row between"><strong>'+esc(j.nama)+'</strong><span class="badge b-info">'+ic('cal')+'Kamar '+j.room+'</span></div><div class="small">'+esc(j.waktu)+'</div><div class="small mut">WhatsApp: '+esc(j.wa)+'</div></div>'}).join(''));
+  }
+  return body;
+};
+function toggleRoom(n){var r=ROOMS[n-1];r.st=r.st==='Tersedia'?'Terisi':'Tersedia';render();toast('Status Kamar '+n+' menjadi '+r.st)}
+V.ownrep=function(){
+  var r=S.reports.filter(function(x){return x.id===S.ownRep})[0];if(!r)return '';
+  return '<div class="card"><div class="row between"><h2 style="margin:0">'+r.id+'</h2>'+badge(r.st)+'</div><dl class="kv" style="margin-top:10px"><dt>Kamar</dt><dd>Kamar '+r.room+'</dd><dt>Kategori</dt><dd>'+esc(r.cat)+'</dd><dt>Deskripsi</dt><dd style="font-weight:500">'+esc(r.desc)+'</dd><dt>Foto</dt><dd>'+(r.foto?'1 foto terlampir':'Tidak ada')+'</dd><dt>Tanggal</dt><dd>'+r.tgl+'</dd></dl></div>'+
+  '<div class="card"><h3>Perbarui laporan</h3><div class="field"><label for="os">Status</label><select id="os">'+['Diterima','Diproses','Selesai'].map(function(s){return '<option'+(s===r.st?' selected':'')+'>'+s+'</option>'}).join('')+'</select></div>'+
+  '<div class="field"><label for="on">Catatan untuk penghuni <span class="mut" style="font-weight:500">(opsional)</span></label><textarea id="on" style="min-height:80px" placeholder="Contoh: Teknisi datang besok pagi">'+esc(r.note)+'</textarea></div>'+
+  '<button class="btn" onclick="simpanStatus()">Simpan Perubahan</button></div>';
+};
+function simpanStatus(){
+  var r=S.reports.filter(function(x){return x.id===S.ownRep})[0],s=$('#os').value;
+  if(s!==r.st){r.st=s;r.log.push([s,TODAY])}r.note=$('#on').value.trim();
+  S.stack=[];S.ownTab='laporan';S.screen='owner';render();toast('Tersimpan. Status terbaru tampil di sisi penghuni.');
+}
+function ownKuitansi(){
+  var t=S.terbit;
+  if(t.step===2){var r=S.lastRec;return '<div class="center"><div class="bigcheck">'+ic('check')+'</div><h2>Kuitansi terbit</h2><p class="mut small" style="margin-bottom:12px">Sudah tersimpan di riwayat dan tampil di Kuitansi Saya milik penghuni Kamar '+r.room+'.</p></div>'+recHtml(r)+'<button class="btn" onclick="S.terbit={room:\'\',bulan:\'\',amt:\'\',step:0,err:{}};render()">Terbitkan kuitansi lain</button>'}
+  if(t.step===1){
+    return '<h2>Periksa Kuitansi</h2><p class="small mut" style="margin-bottom:12px">Pastikan data benar sebelum diterbitkan.</p>'+recHtml({id:'(nomor otomatis)',room:t.room,bulan:t.bulan,amt:+t.amt,tgl:TODAY})+
+     '<button class="btn" onclick="terbitkan()">'+ic('check')+'Terbitkan</button><button class="btn sec" onclick="S.terbit.step=0;render()">'+ic('edit')+'Ubah</button>';
+  }
+  var months=['Desember 2026','Januari 2027','Februari 2027'];
+  return '<h2>Terbitkan Kuitansi</h2><p class="small mut">Pilih penghuni, bulan, dan nominal.</p>'+
+  '<div class="field'+(t.err.room?' bad':'')+'"><label for="kr">Penghuni <span class="req">*</span></label><select id="kr"><option value="">Pilih kamar</option>'+ROOMS.filter(function(r){return r.st==='Terisi'}).map(function(r){return '<option value="'+r.n+'"'+(String(t.room)===String(r.n)?' selected':'')+'>Kamar '+r.n+'</option>'}).join('')+'</select><div class="errtxt">'+ic('alert')+'<span>Pilih penghuni.</span></div></div>'+
+  '<div class="field'+(t.err.bulan?' bad':'')+'"><label for="kb">Bulan <span class="req">*</span></label><select id="kb"><option value="">Pilih bulan</option>'+months.map(function(m){return '<option'+(t.bulan===m?' selected':'')+'>'+m+'</option>'}).join('')+'</select><div class="errtxt">'+ic('alert')+'<span>Pilih bulan pembayaran.</span></div></div>'+
+  '<div class="field'+(t.err.amt?' bad':'')+'"><label for="ka">Nominal (Rp) <span class="req">*</span></label><input id="ka" inputmode="numeric" placeholder="Contoh: 900000" value="'+esc(t.amt)+'"><div class="errtxt">'+ic('alert')+'<span>Isi nominal dengan angka.</span></div></div>'+
+  '<button class="btn" onclick="pratinjauKuitansi()">Lanjut: Periksa Kuitansi</button>';
+}
+function pratinjauKuitansi(){
+  var t=S.terbit;t.room=$('#kr').value;t.bulan=$('#kb').value;t.amt=$('#ka').value.replace(/\D/g,'');
+  t.err={room:!t.room,bulan:!t.bulan,amt:!t.amt};
+  if(!t.err.room&&!t.err.bulan&&!t.err.amt){t.step=1}
+  render();
+}
+function terbitkan(){
+  var t=S.terbit,id='KW-'+('00'+S.nextRec++).slice(-3)+'-'+('0'+t.room).slice(-2);
+  var r={id:id,room:+t.room,bulan:t.bulan,amt:+t.amt,tgl:TODAY};
+  S.receipts.push(r);S.lastRec=r;t.step=2;render();
+}
+
+/* mode via parameter URL (untuk dokumentasi) */
+(function(){
+  var q=location.search;
+  if(/wire=1/.test(q))document.body.classList.add('wire');
+  if(/shot=1/.test(q))document.body.classList.add('shot');
+})();
+render();
+</script>
+</body>
+</html>
